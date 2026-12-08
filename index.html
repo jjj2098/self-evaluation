@@ -1,0 +1,444 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>과목별 자기평가서</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&family=Nanum+Myeongjo:wght@700&display=swap">
+<style>
+/* VOICE everyday — 학생이 과목별 자기평가서를 쓰고 교사가 활용법을 보는 도구
+   IDEA 결재 서류: 학생이 채우면 실제 양식 한 장이 완성되고, 점검을 통과하면 붉은 '검토 완료' 도장이 찍힌다
+   PICTURE 오른쪽의 실제 A4 자기평가서 미리보기(실시간), 점검 결과와 도장
+   COLOUR 흰 바탕, 먹색 잉크 #15202b, 인주 빨강 #c8372d, 연필 노랑 #f2c230
+   TYPE Do Hyeon 제목 + Noto Sans KR 본문, 양식 제목은 Nanum Myeongjo
+   LAYOUT 노트북: 상단 4단계 띠, 왼쪽 입력 / 오른쪽 고정 미리보기 · 폰: 제목, 단계, 점수 띠(고정), 입력, 미리보기 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15202b,#e8ecef);--mute:light-dark(#5a6671,#9aa6b1);--red:light-dark(#c8372d,#ec6a5f);--yel:#f2c230;--line:light-dark(#dde2e7,#2b3138);--panel:light-dark(#f4f6f8,#1a1e23);--paper:#fffefa;--pink:light-dark(#fbe9e7,#3a2220)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5vw,50px)}h2{font-size:clamp(26px,3.2vw,34px)}h3{font-size:21px}
+.lead{color:var(--mute);margin:8px 0 0;max-width:62ch}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:22px 0 26px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.step{padding:12px 16px;border-right:1.5px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.step:last-child{border-right:0}
+.step b{font-family:"Do Hyeon";font-weight:400;font-size:28px;color:var(--red);line-height:1}
+.step span{font-size:14px;line-height:1.4}
+.step strong{display:block;font-size:15px}
+.main{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px;align-items:start}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
+.bar label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--yel);border-color:var(--yel)}
+#sid{width:6.5em}#sname{width:7.5em}#subj{width:12em}
+.sbox{display:flex;gap:6px;align-items:center}
+.sbox .tbtn{padding:9px 12px;font-size:14px}
+.cg{display:contents}
+.cg>span{font-size:12px;color:var(--mute);align-self:center;margin-right:2px}
+.chips .brk{flex-basis:100%;height:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 16px}
+.chip{font-size:13px;border:1.5px solid var(--line);border-radius:20px;padding:2px 10px;background:none;color:var(--ink);cursor:pointer;font-family:inherit}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.has::after{content:" ●";color:var(--red)}
+.q{border:1.5px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.qh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline}
+.qn{font-family:"Do Hyeon";font-size:22px;color:var(--red)}
+.qh p{margin:2px 0 0;font-size:14px;color:var(--mute);grid-column:2/4}
+.cnt{font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cnt.ok{color:light-dark(#1d7a4a,#5fd093)}
+textarea{width:100%;min-height:104px;resize:vertical;margin-top:10px;line-height:1.6}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tbtn{font:inherit;font-size:13px;border:0;border-radius:6px;padding:5px 10px;cursor:pointer;background:var(--panel);color:var(--ink)}
+.tbtn:hover{background:var(--line)}
+.tbtn.frame{background:light-dark(#fdf3d0,#3a3218)}
+.ex{margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:14px}
+.ex div{padding:10px 12px;border-radius:8px;line-height:1.5}
+.ex .bad{background:var(--panel)}
+.ex .good{background:light-dark(#eaf5ee,#1b2b22)}
+.ex em{font-style:normal;font-weight:700;display:block;font-size:12px;margin-bottom:2px}
+.rate{display:grid;gap:10px;margin-top:10px}
+.eye{border-radius:14px;background:var(--ink);color:var(--bg);padding:16px 18px;margin-bottom:16px}
+.eyeh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.eyeh h3{color:var(--yel);font-size:24px}
+.eyeh p{margin:6px 0 0;font-size:14px;opacity:.85;line-height:1.55}
+.eyeh b{color:var(--yel);font-weight:700}
+.eye .tbtn{background:color-mix(in srgb,var(--bg) 14%,transparent);color:var(--bg)}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.tag{font:inherit;font-size:13px;border-radius:20px;padding:4px 12px;cursor:pointer;border:1.5px solid color-mix(in srgb,var(--bg) 30%,transparent);background:none;color:var(--bg)}
+.tag.on{background:var(--yel);border-color:var(--yel);color:#15202b;font-weight:700}
+.why{font-size:14px;margin:10px 0 0;opacity:.85;min-height:1.5em}
+.eyegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.ec{background:var(--bg);color:var(--ink);border-radius:10px;padding:12px 14px;display:grid;gap:6px;align-content:start}
+.ec .et{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px}
+.ec .et b{background:var(--red);color:#fff;border-radius:4px;padding:1px 7px;font-weight:700}
+.ec .et span{color:var(--mute)}
+.ec p{margin:0;font-size:14.5px;line-height:1.6}
+.ec button{justify-self:start;font:inherit;font-size:13px;border:0;background:none;color:var(--red);cursor:pointer;padding:0;font-weight:500}
+@media(max-width:600px){.eyegrid{grid-template-columns:minmax(0,1fr)}}
+.yn{display:flex;gap:8px;margin-top:12px}
+.ynb{font:inherit;font-size:15px;font-weight:500;min-width:84px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.ynb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.book{margin-top:12px;border:1.5px dashed var(--line);border-radius:10px;padding:12px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.book label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+.book label.w{grid-column:1/-1}
+.book input,.book textarea{width:100%}
+.book textarea{min-height:80px;margin-top:0}
+.bhead{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.bhead b{font-family:"Do Hyeon";font-weight:400;font-size:18px;color:var(--red)}
+.bnote{font-size:13px;color:var(--mute);margin:10px 0 0}
+@media(max-width:600px){.book{grid-template-columns:minmax(0,1fr)}}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.stars{display:flex;gap:4px}
+.stars button{width:36px;height:36px;border-radius:8px;border:1.5px solid var(--line);background:none;font:inherit;font-size:15px;color:var(--mute);cursor:pointer}
+.stars button.on{background:var(--yel);border-color:var(--yel);color:#15202b;font-weight:700}
+.side{position:sticky;top:12px;display:grid;gap:14px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px}
+.score b{font-family:"Do Hyeon";font-weight:400;font-size:32px;white-space:nowrap}
+.score .m{height:10px;background:color-mix(in srgb,var(--bg) 20%,transparent);border-radius:5px;overflow:hidden}
+.score .m i{display:block;height:100%;background:var(--yel);transition:width .3s}
+.score small{display:block;font-size:13px;opacity:.75;margin-top:4px}
+.sheetwrap{background:var(--panel);border-radius:12px;padding:14px;overflow:hidden}
+.sheet{background:var(--paper);color:#1b1b1b;padding:7% 7.5%;box-shadow:0 1px 0 #0001,0 6px 16px -8px #0003;position:relative;overflow:hidden;font-size:clamp(8px,1vw,11px);line-height:1.5}
+.sheet::before{content:"";float:left;width:1px;margin-left:-1px;padding-top:calc(141.4% - 2em)}
+.sheet::after{content:"";display:table;clear:both}
+.sheet h4{font-family:"Nanum Myeongjo",serif;font-size:1.9em;text-align:center;margin:0 0 .4em;letter-spacing:.15em}
+.sheet table{width:100%;border-collapse:collapse;margin-bottom:.8em}
+.sheet td,.sheet th{border:1px solid #777;padding:.35em .5em;text-align:left;vertical-align:top}
+.sheet th{background:#eef0f2;font-weight:700;width:22%;white-space:nowrap}
+.sheet .ans{min-height:3.2em;white-space:pre-wrap;overflow-wrap:anywhere}
+.sheet .empty{color:#aaa}
+.seal{position:absolute;right:8%;bottom:5%;width:22%;aspect-ratio:1;border:3px solid #c8372d;border-radius:50%;color:#c8372d;display:grid;place-items:center;text-align:center;font-family:"Do Hyeon";font-size:1.5em;line-height:1.1;transform:rotate(-14deg) scale(1.6);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.seal.on{opacity:.85;transform:rotate(-14deg) scale(1)}
+.checks{list-style:none;margin:0;padding:0;border:1.5px solid var(--line);border-radius:12px}
+.checks li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
+.checks li:last-child{border-bottom:0}
+.checks .i{font-weight:700}
+.checks .y .i{color:light-dark(#1d7a4a,#5fd093)}.checks .n .i{color:var(--red)}
+.checks .w{background:var(--pink)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:15px;font-weight:500;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--red);color:#fff}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--line)}
+.use{background:var(--ink);color:var(--bg)}
+.use .lead{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.ugrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:22px}
+.ucol h3{color:var(--yel);margin-bottom:10px}
+.ucol ol{margin:0;padding-left:1.3em;display:grid;gap:10px}
+.ucol li b{display:block}
+.ucol li span{font-size:15px;opacity:.85}
+.note{margin-top:22px;border-left:4px solid var(--red);padding:10px 14px;background:color-mix(in srgb,var(--bg) 8%,transparent);font-size:15px}
+.ban{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:10px;margin-top:16px}
+.ban div{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}
+.ban b{color:var(--red);display:block;font-family:"Do Hyeon";font-weight:400;font-size:19px}
+footer{font-size:13px;color:var(--mute)}
+#printArea{display:none}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static}.ugrid{grid-template-columns:minmax(0,1fr)}.mscore{position:sticky;top:0;z-index:5}}
+@media(min-width:901px){.mscore{display:none}}
+@media(max-width:720px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(2){border-right:0}.step:nth-child(-n+2){border-bottom:1.5px solid var(--line)}.ex{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.seal,.score .m i{transition:none}}
+@media print{
+ .screen{display:none!important}
+ #printArea{display:block}
+ #printArea .sheet{aspect-ratio:auto;min-height:277mm;box-shadow:none;font-size:12px;padding:12mm 14mm}
+ @page{size:A4;margin:10mm}
+}
+</style>
+
+<div class="screen">
+<section class="band"><div class="wrap">
+  <h1>과목별 자기평가서</h1>
+  <p class="lead">한 학기 수업에서 내가 한 일을 남기는 기록으로, 선생님이 세특을 쓸 때 참고합니다. 질문에 답하면 오른쪽에 양식이 완성되고, 점검을 모두 통과하면 도장이 찍힙니다.</p>
+  <div class="steps">
+    <div class="step"><b>1</b><span><strong>과목 정하기</strong>고르거나 직접 입력, 과목마다 저장</span></div>
+    <div class="step"><b>2</b><span><strong>장면 떠올리기</strong>교과서·수행평가지를 펴 놓고</span></div>
+    <div class="step"><b>3</b><span><strong>문장 틀로 채우기</strong>좋은 예와 비교하며</span></div>
+    <div class="step"><b>4</b><span><strong>점검 후 제출</strong>도장 받고 인쇄·PDF</span></div>
+  </div>
+
+  <div class="score mscore"><b id="mpct">0점</b><div><div class="m"><i id="mbar"></i></div><small id="mmsg">질문에 답해 보세요</small></div></div>
+
+  <div class="main">
+    <div>
+      <div class="bar">
+        <label for="sid">학번<input id="sid" inputmode="numeric" placeholder="10105"></label>
+        <label for="sname">이름<input id="sname" placeholder="이름"></label>
+        <label for="grade">학년<select id="grade"><option>1학년</option><option>2학년</option><option>3학년</option></select></label>
+        <label for="subj">과목명 (직접 입력 또는 고르기)<span class="sbox"><input id="subj" list="subjlist" autocomplete="off" placeholder="예) 미적분Ⅰ"><button type="button" class="tbtn" id="subjGo">열기</button></span><datalist id="subjlist"></datalist></label>
+      </div>
+      <div class="chips" id="chips" aria-label="작성한 과목"></div>
+      <section class="eye" aria-labelledby="eyeT">
+        <div class="eyeh"><div><h3 id="eyeT">사정관의 눈</h3><p>대학이 공동으로 쓰는 학종 평가요소(학업역량·진로역량·공동체역량)에서 높이 보는 장면을 과목별 예시로 모았습니다. 문장을 옮기지 말고 <b>장면의 구조</b>만 가져와 내 경험으로 쓰세요.</p></div><button type="button" class="tbtn" id="eyeTog">접기</button></div>
+        <div id="eyeBody">
+          <div class="tagrow" id="tagrow"></div>
+          <p class="why" id="why"></p>
+          <div class="eyegrid" id="eyegrid"></div>
+        </div>
+      </section>
+      <div id="qs"></div>
+      <div class="q">
+        <div class="qh"><span class="qn">7</span><h3>과목 연계 독서 활동</h3><span class="cnt" id="c_rd"></span><p>이 과목 수업·탐구와 이어서 읽은 책이 있나요? 독서 활동은 대입에 따로 반영되지 않지만, 책을 수업 탐구로 이어 간 과정은 세특의 근거가 될 수 있어요.</p></div>
+        <div class="yn" role="radiogroup" aria-label="독서 활동 유무">
+          <button type="button" class="ynb" data-yn="y" role="radio">있음</button>
+          <button type="button" class="ynb" data-yn="n" role="radio">없음</button>
+        </div>
+        <div id="books" hidden></div>
+      </div>
+      <div class="q">
+        <div class="qh"><span class="qn">8</span><h3>스스로 매기는 점수</h3><p>잘한 점을 부풀리지도, 깎지도 말고 솔직하게.</p></div>
+        <div class="rate" id="rate"></div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="score"><b id="pct">0점</b><div><div class="m"><i id="sbar"></i></div><small id="msg">질문에 답해 보세요</small></div></div>
+      <div class="sheetwrap"><div class="sheet" id="sheet"></div></div>
+      <ul class="checks" id="checks"></ul>
+      <div class="acts">
+        <button class="btn" id="print" type="button">이 과목 인쇄 · PDF</button>
+        <button class="btn ghost" id="copy" type="button">내용 복사</button>
+        <button class="btn ghost" id="clear" type="button">이 과목 지우기</button>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<section class="band use"><div class="wrap">
+  <h2>자기평가서, 이렇게 활용하세요</h2>
+  <p class="lead">한 번 쓰고 끝나는 숙제가 아니라 1년 수업의 증거이자 2학년 탐구의 출발점입니다.</p>
+  <div class="ugrid">
+    <div class="ucol"><h3>학생은</h3><ol>
+      <li><b>수업이 끝날 때마다 한 줄 메모</b><span>학년말에 기억에 의존하면 ‘열심히 했다’만 남습니다. 수행평가 직후가 가장 정확합니다.</span></li>
+      <li><b>보고서·발표 자료를 함께 첨부하거나 보관</b><span>쓴 내용이 실제 결과물과 맞아야 선생님이 확인하고 참고할 수 있습니다.</span></li>
+      <li><b>‘더 알고 싶은 것’을 2학년 탐구 주제로</b><span>6번 답이 다음 학년 심화 탐구와 선택과목의 근거가 됩니다.</span></li>
+      <li><b>면접 대비 노트로 다시 읽기</b><span>“그 활동에서 무엇을 배웠나요?”에 바로 답할 수 있는 자료가 됩니다.</span></li>
+    </ol></div>
+    <div class="ucol"><h3>선생님은</h3><ol>
+      <li><b>수행평가 직후 또는 학기말 2~3주 전에 배부</b><span>세특 입력 마감 전에 받아야 수업 관찰 기록과 맞춰 볼 여유가 생깁니다.</span></li>
+      <li><b>관찰 기록과 대조해 사실 확인</b><span>학생이 쓴 내용 중 수업에서 직접 확인한 것만 근거로 삼습니다.</span></li>
+      <li><b>2·3번 답에서 과정과 변화를 찾기</b><span>결과보다 동기·과정·성장이 담긴 부분이 세특의 개별성을 높입니다.</span></li>
+      <li><b>5·6번 답으로 다음 학년 지도에 연결</b><span>어려움과 후속 질문은 상담과 과목 선택 지도에 그대로 쓸 수 있습니다.</span></li>
+    </ol></div>
+  </div>
+  <p class="note">자기평가서는 세특을 대신 쓰는 글이 아닙니다. 선생님은 학생이 쓴 문장을 그대로 옮기지 않고, 수업에서 직접 관찰하고 확인한 사실을 바탕으로 기록합니다.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>쓰면 안 되는 내용</h2>
+  <p class="lead">학교생활기록부에 기재할 수 없는 내용은 자기평가서에도 쓰지 않는 것이 원칙입니다. 점검표가 아래 단어를 찾아 알려 줍니다.</p>
+  <div class="ban">
+    <div><b>대학명·기관명</b>특정 대학, 기관, 상호를 드러내는 표현</div>
+    <div><b>공인어학시험</b>토익, 토플, 텝스, HSK, JLPT 등 점수나 응시 사실</div>
+    <div><b>교외 수상·대회</b>학교 밖 대회 참가와 수상 실적</div>
+    <div><b>논문·특허·출판</b>논문 투고·등재, 특허 출원, 도서 출간</div>
+    <div><b>사교육·해외 활동</b>학원, 과외, 어학연수, 해외 봉사</div>
+    <div><b>부모 정보</b>부모의 직업·직위 등 사회·경제적 지위를 짐작할 수 있는 내용</div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap"><footer>성도고등학교 진로진학상담부 · 입력 내용은 이 브라우저에만 저장됩니다. 인쇄는 파일을 내려받아 브라우저에서 열면 됩니다. 세부 제출 방법은 교과 선생님 안내를 따르세요.</footer></div></section>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+{
+const GR={
+ "1학년":["공통국어1","공통국어2","공통수학1","공통수학2","공통영어1","공통영어2","한국사1","한국사2","통합사회1","통합사회2","통합과학1","통합과학2","과학탐구실험1","과학탐구실험2","정보","기술·가정","체육1","음악","미술"],
+ "2학년":["문학","독서와 작문","화법과 언어","대수","미적분Ⅰ","확률과 통계","영어Ⅰ","영어Ⅱ","영어 독해와 작문","물리학","화학","생명과학","지구과학","세계시민과 지리","사회와 문화","세계사","현대사회와 윤리","한국지리 탐구","경제","정치","법과 사회","윤리와 사상","인공지능 기초","데이터 과학","체육2","운동과 건강","일본어","중국어"],
+ "3학년":["주제 탐구 독서","문학과 영상","기하","미적분Ⅱ","경제 수학","심화 영어","영미 문학 읽기","역학과 에너지","물질과 에너지","세포와 물질대사","지구시스템과학","사회문제 탐구","국제 관계의 이해"]};
+const EX={
+ "문학":["소설을 읽고 감상문을 썼다.","「운수 좋은 날」을 읽고 반어적 결말이 주는 효과를 같은 시대 소설 한 편과 비교해 모둠 발표 자료로 정리했다."],
+ "독서와 작문":["책을 읽고 글을 썼다.","기후 위기 칼럼 3편의 논지와 근거를 표로 비교한 뒤, 우리 학교 에너지 절약 방안을 주장하는 글을 써서 두 번 고쳐 썼다."],
+ "대수":["지수와 로그를 배웠다.","로그 단원에서 지진 규모와 데시벨이 로그로 표현되는 이유를 조사하고, 지진 규모 1 차이가 에너지 약 32배 차이임을 계산해 발표했다."],
+ "미적분Ⅰ":["미분을 열심히 공부했다.","순간변화율 단원에서 100m 달리기 영상을 0.5초 간격으로 분석해 구간별 평균 속력을 구하고, 순간속력과의 관계를 그래프로 설명했다."],
+ "확률과 통계":["통계를 배웠다.","표본조사 단원에서 우리 학년 수면 시간을 설문(응답 120명)으로 조사해 평균과 표준편차를 구하고, 표본 크기에 따라 결과가 어떻게 달라지는지 비교했다."],
+ "영어Ⅰ":["영어 지문을 많이 읽었다.","인공지능 윤리 지문을 읽고 핵심 주장을 영어 5문장으로 요약한 뒤, 반대 입장의 근거를 찾아 짝과 영어로 토론했다."],
+ "물리학":["실험을 했다.","운동량 보존 실험에서 수레 충돌을 촬영해 충돌 전후 운동량을 계산했고, 마찰로 생긴 오차의 원인을 찾아 보고서에 정리했다."],
+ "화학":["화학 반응을 배웠다.","산화·환원 단원에서 사과 갈변을 막는 네 가지 방법을 30분 간격으로 비교 관찰하고, 결과를 반응 원리로 설명했다."],
+ "생명과학":["생명과학에 관심이 생겼다.","효소 단원에서 감자즙의 카탈레이스가 온도에 따라 과산화수소를 분해하는 정도를 거품 높이로 측정해 최적 온도를 찾았다."],
+ "지구과학":["날씨에 대해 배웠다.","대기 단원에서 2주 동안 학교 옥상의 기온·습도를 기록해 이슬점을 계산하고, 안개가 낀 날의 값과 비교했다."],
+ "사회와 문화":["사회 문제를 조사했다.","사회 조사 방법 단원에서 우리 학년 스마트폰 사용 시간을 설문으로 조사하고, 문항 표현에 따라 응답이 달라질 수 있음을 확인해 설문지를 수정했다."],
+ "경제":["경제를 배웠다.","시장 실패 단원에서 학교 앞 일회용 컵 쓰레기 문제를 외부효과로 분석하고, 보증금 제도의 효과를 그래프로 설명했다."],
+ "인공지능 기초":["AI를 배웠다.","분류 모델 단원에서 직접 찍은 분리수거 사진 200장으로 이미지 분류 모델을 학습시키고, 잘못 분류된 사례를 분석해 데이터를 보완했다."],
+ "공통국어":["모둠 토론 때 열심히 참여했다.","‘논증의 타당성’ 단원에서 인공지능 저작권을 주제로 찬반 토론을 준비했다. 상대 측 반박 3가지를 예상해 근거 자료를 표로 정리하고 반론을 맡았다."],
+ "공통수학":["수학 문제를 많이 풀었다.","이차함수 최댓값 단원에서 교내 매점 가격과 판매량 자료를 조사해 이윤을 최대로 하는 가격을 구하고, 그래프로 시각화해 발표했다."],
+ "공통영어":["영어 발표를 잘했다.","기후 난민을 다룬 지문을 읽고 관련 기사 2편을 더 찾아 비교한 뒤, 3분 영어 발표에서 해결 방안 두 가지를 제안했다."],
+ "한국사":["역사 수업이 재미있었다.","개항기 신문 기사를 사료로 읽고 당시 사람들의 시각을 오늘날 뉴스와 비교하는 카드뉴스를 만들었다."],
+ "통합사회":["사회 문제에 관심이 생겼다.","공정한 분배 단원에서 우리 반 청소 당번 배분 방식을 롤스와 공리주의 관점으로 비교하고 개선안을 학급 회의에 제안했다."],
+ "통합과학":["실험을 열심히 했다.","산과 염기 단원에서 집 주변 하천 물의 pH를 세 지점에서 측정하고, 상류와 하류 차이가 생긴 원인을 생활하수 유입으로 추론해 보고서를 썼다."],
+ "과학탐구실험":["실험 보고서를 냈다.","‘물체의 낙하’ 실험에서 측정값 오차가 커서 영상 분석 앱으로 다시 측정했고, 오차율을 18%에서 4%로 줄인 과정을 보고서에 정리했다."],
+ "정보":["코딩을 배웠다.","반복문과 조건문으로 우리 반 급식 잔반량을 기록·집계하는 프로그램을 만들고, 요일별 평균을 그래프로 출력하도록 수정했다."],
+ "기술·가정":["요리 실습을 했다.","청소년 영양 단원에서 일주일 식단을 기록해 나트륨 섭취량을 계산하고, 권장량에 맞춘 도시락 식단을 설계했다."],
+ "체육1":["체육 시간에 최선을 다했다.","배구 리시브가 약해 쉬는 시간마다 벽 패스 50회를 연습했고, 수행평가 리시브 성공률이 처음 40%에서 75%로 올랐다."],
+ "음악":["노래를 불렀다.","모둠 합창에서 화음 파트를 맡아 음정이 흔들리는 부분을 녹음해 비교하며 연습했고, 다른 파트와 맞추는 방법을 정리했다."],
+ "미술":["그림을 그렸다.","‘우리 동네의 시간’을 주제로 같은 골목을 아침·저녁 두 장면으로 그려 빛의 색 변화를 표현했다."]};
+const Q=[
+ {k:"q1",t:"가장 기억에 남는 단원과 수업 장면",h:"어느 단원, 어떤 수업이었는지 장면이 떠오르게",frames:["○○ 단원에서 ","수업 시간에 선생님이 ○○을(를) 설명하실 때 ","처음에는 ○○라고 생각했는데 "],bad:"수학이 재미있었다.",min:120},
+ {k:"q2",t:"내가 한 활동 (동기 → 과정 → 결과)",h:"탐구·발표·과제 중 하나를 골라 무엇을, 왜, 어떻게 했는지",frames:["○○이(가) 궁금해서 ","자료를 ○○에서 찾아 ","○○ 방법으로 정리·분석했고, 그 결과 "],bad:null,min:300},
+ {k:"q3",t:"새로 알게 된 것과 달라진 생각",h:"활동 전과 후, 무엇이 바뀌었는지",frames:["이 활동을 통해 ○○을(를) 알게 되었다. ","전에는 ○○라고 여겼지만 지금은 "],bad:"많은 것을 배웠다.",min:150},
+ {k:"q4",t:"어려웠던 점과 해결한 방법",h:"막혔던 순간과 스스로 시도한 방법",frames:["○○ 과정에서 ○○ 때문에 어려웠다. ","그래서 ○○을(를) 다시 시도했고 "],bad:"어려웠지만 최선을 다했다.",min:150},
+ {k:"q5",t:"친구와 함께한 부분 (협업·나눔)",h:"모둠에서 맡은 역할, 도움을 주고받은 일",frames:["모둠에서 나는 ○○ 역할을 맡아 ","친구가 ○○을(를) 어려워해서 "],bad:"친구들과 사이좋게 했다.",min:100},
+ {k:"q6",t:"더 알고 싶은 것과 진로 연결",h:"이어서 탐구하고 싶은 질문, 2학년 과목·진로와의 연결",frames:["이어서 ○○을(를) 더 알아보고 싶다. ","2학년 ○○ 과목에서 ","내가 관심 있는 ○○ 분야와 연결하면 "],bad:"이 과목을 더 열심히 하고 싶다.",min:120}];
+const RATE=[["수업 참여와 질문","rp"],["과제·수행평가 완성도","rt"],["친구와의 협력","rc"],["스스로 찾아 더 공부한 정도","rs"]];
+const VAGUE=["열심히","최선을","많이 배웠","재미있었","좋았다","노력했다","성실히","유익했"];
+const ACT=["조사","분석","비교","측정","발표","설계","정리","실험","제안","계산","작성","토론","구현","관찰","시각화","수정","검증"];
+const BAN=[[/[가-힣]+대학교|[가-힣]{1,4}대(?=에|를|의|\s|$)|카이스트|KAIST|포스텍/,"대학명"],[/토익|토플|텝스|TOEIC|TOEFL|TEPS|HSK|JLPT|DELF/i,"공인어학시험"],[/교외|올림피아드|경진대회|대상을|금상|은상|동상|수상/,"교외 수상·대회"],[/논문|특허|출판|출간|등재/,"논문·특허·출판"],[/학원|과외|인강|어학연수|해외 봉사/,"사교육·해외 활동"],[/아버지|어머니|부모님|아빠|엄마/,"부모 관련 내용"]];
+const KEY="selfeval_workshop_v1";
+let st={sid:"",sname:"",cur:"통합과학1",grade:"1학년",f:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const F=()=>(st.f[st.cur]||(st.f[st.cur]={g:st.grade}));
+const $=id=>document.getElementById(id);
+const ALL=Object.values(GR).flat();
+const gradeOf=s=>Object.keys(GR).find(g=>GR[g].includes(s));
+const exFor=n=>{const b=n.replace(/\d+$/,"");return EX[n]||EX[b]||EX[b+"1"]||["이 과목을 열심히 공부했다.",`${n} 수업의 ○○ 단원에서 ○○을(를) 주제로 자료를 조사·분석하고, 그 결과를 ○○ 방법으로 정리해 발표했다.`]};
+$("subjlist").innerHTML=Object.entries(GR).map(([g,l])=>l.map(s=>`<option value="${esc(s)}" label="${g}">`).join("")).join("");
+const hasTxt=s=>{const f=st.f[s];return f&&Q.some(q=>(f[q.k]||"").trim())};
+function chips(){
+ const list=GR[st.grade]||[],saved=Object.keys(st.f).filter(s=>hasTxt(s)&&!list.includes(s));
+ const chip=s=>`<button type="button" class="chip${s===st.cur?" on":""}${hasTxt(s)?" has":""}" data-s="${esc(s)}">${esc(s)}</button>`;
+ $("chips").innerHTML=`<span class="cg"><span>${st.grade} 과목</span>${list.map(chip).join("")}</span>`+(saved.length?`<i class="brk"></i><span class="cg"><span>작성 중인 다른 과목</span>${saved.map(chip).join("")}</span>`:"");
+ $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>openSubj(b.dataset.s))}
+function openSubj(name){
+ name=String(name||"").trim().slice(0,30);if(!name)return;
+ st.cur=name;const g=gradeOf(name);
+ if(!st.f[name])st.f[name]={g:g||st.grade};
+ st.grade=st.f[name].g||g||st.grade;save();build();
+}
+const TAG={
+ "탐구력":["학업역량","질문을 세우고 방법을 정해 끝까지 확인한 과정. 변인·측정·비교·반복처럼 ‘어떻게’가 보이면 높이 봅니다.","q2"],
+ "학업태도":["학업역량","막혔을 때 스스로 방법을 바꿔 다시 시도한 태도. 실패와 수정의 과정이 숫자나 기록으로 남아 있으면 좋습니다.","q4"],
+ "지식 확장":["학업역량","배운 개념을 다른 과목·생활 문제로 넓힌 연결. 교과 개념의 이름이 정확히 드러나야 합니다.","q3"],
+ "진로 연결":["진로역량","교과 내용이 관심 분야로 자연스럽게 이어진 흐름. 진로를 먼저 말하기보다 수업에서 출발한 계기가 중요합니다.","q6"],
+ "협업·나눔":["공동체역량","함께 해결하고 나눈 구체적 행동. ‘사이좋게’ 대신 맡은 역할, 제안한 방법, 도운 결과를 씁니다.","q5"]};
+const SA={
+ "공통국어":[["탐구력","비문학 단원에서 같은 사건을 다룬 신문 사설 세 편을 비교해, 필자의 관점이 어휘 선택에 어떻게 드러나는지 표로 분석했다."],["학업태도","토론 수업에서 내 반론이 근거 부족으로 막히자, 수업 후 통계 자료를 찾아 보완한 반론문을 다시 써서 선생님께 피드백을 받았다."],["지식 확장","매체 단원에서 배운 설득 전략으로 학교 앞 횡단보도 안전 캠페인 카드뉴스를 만들고, 설문으로 반응을 확인해 문구를 고쳤다."],["협업·나눔","모둠 발표 준비에서 자료 조사가 한 사람에게 몰리자 역할표를 다시 짜자고 제안해 네 명이 고르게 나누었다."]],
+ "공통수학":[["탐구력","행렬 단원에서 우리 반 네 모둠의 점수표를 행렬로 바꾸고, 가중치를 달리했을 때 순위가 어떻게 바뀌는지 계산해 비교했다."],["학업태도","경우의 수 문제를 공식에 대입하기 전에 작은 경우를 직접 나열해 보는 습관을 들였고, 같은 유형의 오답이 절반으로 줄었다."],["지식 확장","이차함수의 최댓값을 통합과학의 포물선 운동과 연결해, 던진 공의 최고점 높이를 식으로 구한 값과 영상 측정값으로 비교했다."],["진로 연결","집합과 명제를 배우며 검색 엔진의 AND·OR 조건이 같은 원리임을 알게 되어, 정보 수업에서 조건 검색 프로그램을 만들어 확인했다."]],
+ "공통영어":[["탐구력","공정 무역 지문을 읽고 실제 인증 기준을 영어 원문으로 찾아, 지문 내용과 다른 점 두 가지를 정리해 발표했다."],["학업태도","영작 과제에서 반복된 시제 오류를 표로 모아 원인을 찾고, 매주 다섯 문장씩 고쳐 쓰는 연습을 한 학기 동안 이어 갔다."],["협업·나눔","모둠 영어 인터뷰에서 말하기를 어려워하는 친구와 질문 카드를 함께 만들어 연습했고, 둘 다 끝까지 영어로 진행했다."],["진로 연결","의료 기술 지문을 계기로 원격 진료의 장단점을 다룬 영어 기사를 더 읽고, 찬반 근거를 영어로 요약해 학급에 공유했다."]],
+ "한국사":[["탐구력","근대 교육 단원에서 당시 학교 설립 기사와 교과서 목차를 사료로 비교해, 교육 목표가 시기마다 어떻게 달라졌는지 연표로 정리했다."],["학업태도","같은 사건이 자료마다 다르게 서술된 것을 발견하고, 표현 차이를 비교표로 만든 뒤 왜 다르게 썼는지 질문해 수업에서 토의했다."],["지식 확장","우리 지역의 근대 건축물을 답사해 건립 시기와 쓰임의 변화를 조사하고, 지역사와 교과서 내용을 연결한 안내 자료를 만들었다."],["협업·나눔","모둠 역사 신문에서 편집을 맡아 친구들 기사의 사실 관계를 사료와 대조해 확인하고 출처 표기 방식을 통일했다."]],
+ "통합사회":[["탐구력","인권 단원에서 학교 시설의 휠체어 접근성을 직접 점검해 경사로 기울기와 출입문 폭을 측정하고, 개선이 필요한 세 곳을 보고서로 정리했다."],["지식 확장","시장 경제 단원의 수요·공급 개념으로 축제 기간 매점 가격 변화를 설명하고, 통합과학의 자원 순환과 연결해 일회용품 문제를 다뤘다."],["학업태도","롤스와 노직의 입장이 헷갈려, 같은 사례에 두 이론을 각각 적용한 비교표를 만들어 스스로 정리했다."],["협업·나눔","지속가능발전 프로젝트에서 의견이 갈리자 평가 기준표를 만들어 주제를 정하는 방식을 제안해 모둠의 결정을 도왔다."]],
+ "통합과학":[["탐구력","산과 염기 단원에서 하천 세 지점의 pH를 사흘간 반복 측정해 평균을 내고, 상류와 하류의 차이를 생활하수 유입으로 추론했다."],["학업태도","실험 결과가 예상과 달라 넘기지 않고, 시약 농도와 측정 시간을 하나씩 바꿔 가며 다시 실험해 원인을 찾았다."],["지식 확장","생태계 단원의 먹이그물을 학교 화단에 적용해 관찰한 생물 12종의 관계도를 그리고, 한 종이 사라질 때의 영향을 예측했다."],["진로 연결","신재생 에너지 단원 후 학교 옥상 면적과 일사량 자료로 태양광 발전량을 계산해 보고, 에너지 공학 분야로 관심을 넓혔다."]],
+ "과학탐구실험":[["탐구력","종이컵 전화기 실험에서 실의 길이·재질·장력을 변인으로 정하고 하나씩만 바꾸며 소리 크기를 앱으로 측정했다."],["학업태도","첫 실험의 오차가 커서 측정 방법을 영상 분석으로 바꾸었고, 오차율이 18%에서 4%로 줄어든 과정을 기록했다."],["협업·나눔","기록 담당을 맡아 측정값을 공유 문서에 바로 정리했고, 다른 모둠도 쓸 수 있게 표 양식을 나누었다."],["지식 확장","보온병 재질별로 물의 온도 변화를 30분 간격으로 측정하고, 열전달의 세 가지 방식으로 결과를 설명했다."]],
+ "정보":[["탐구력","정렬 알고리즘 세 가지를 구현해 데이터를 100, 1000, 10000개로 늘리며 실행 시간을 측정하고 그래프로 비교했다."],["학업태도","오류가 날 때마다 오류 메시지와 시도한 해결 방법을 디버깅 노트에 기록해, 같은 실수를 반복하지 않게 되었다."],["지식 확장","공공데이터의 미세먼지 자료로 요일별 평균을 구하는 프로그램을 만들고, 통합과학 대기 단원 내용과 연결해 해석했다."],["협업·나눔","모둠 프로젝트에서 코드 작성 규칙을 정하자고 제안하고, 함수마다 설명 주석을 달아 친구가 이어서 수정하기 쉽게 했다."]],
+ "기술·가정":[["탐구력","적정 기술 단원에서 전기 없이 쓰는 항아리 냉장고를 만들어 내부 온도 변화를 6시간 동안 기록했다."],["진로 연결","노인 가구 주거 개선안을 설계하며 문턱 높이와 손잡이 위치를 실측했고, 유니버설 디자인 분야에 관심을 갖게 되었다."],["학업태도","식단 설계 과제의 첫 계획이 나트륨 권장량을 넘자 재료를 바꿔 세 번 다시 계산해 기준에 맞췄다."],["협업·나눔","생활 소품 제작 실습에서 공구가 서툰 친구에게 안전 수칙과 사용법을 먼저 시범 보이고 함께 완성했다."]],
+ "체육":[["학업태도","배구 리시브가 약해 매주 벽 패스 연습량을 기록했고, 수행평가 리시브 성공률이 40%에서 75%로 올랐다."],["탐구력","단거리 출발 자세를 영상으로 찍어 무릎 각도에 따른 출발 속도 차이를 비교하고, 가장 빠른 자세를 찾았다."],["협업·나눔","패스를 잘 받지 못하는 친구에게 위치 선정 요령을 알려 주고, 경기 후 함께 전술을 돌아보는 시간을 제안했다."],["지식 확장","운동 강도별 심박수를 측정해 그래프로 그리고, 통합과학에서 배운 에너지 대사와 연결해 설명했다."]],
+ "음악":[["탐구력","같은 곡을 세 연주자의 녹음으로 비교해 빠르기와 셈여림 해석 차이를 표로 정리하고 내 연주에 반영했다."],["협업·나눔","합창 파트 간 음정이 맞지 않자 녹음 후 함께 들으며 문제 구간을 표시하는 연습 방법을 제안했다."],["학업태도","연주 수행평가 전 어려운 마디만 골라 빠르기를 조금씩 올리는 방식으로 매일 연습하고 기록했다."],["지식 확장","국악 장단을 배운 뒤 정보 수업의 반복문으로 장단 리듬을 재생하는 간단한 프로그램을 만들었다."]],
+ "미술":[["탐구력","같은 풍경을 시간대별로 관찰해 빛에 따라 색이 달라지는 과정을 다섯 장의 색 견본으로 기록했다."],["지식 확장","원근법을 배운 뒤 수학의 닮음과 연결해 소실점 위치를 계산하며 학교 복도를 그렸다."],["학업태도","구도가 불안정하다는 피드백을 받고 썸네일 스케치를 열 장 넘게 그려 비교한 뒤 최종 구도를 정했다."],["진로 연결","학교 안내 표지판의 가독성 문제를 찾아 글자 크기와 색 대비를 바꾼 시안을 만들며 공공 디자인에 관심을 갖게 되었다."]],
+ "문학":[["탐구력","「운수 좋은 날」의 반어적 결말을 같은 시대 소설 한 편과 비교하고, 당시 신문 기사로 시대 배경을 확인해 해석을 보완했다."],["학업태도","시 해석이 친구와 다르자 근거가 되는 시어를 다시 찾아 읽고, 두 해석을 비교하는 감상문을 다시 썼다."],["지식 확장","고전 소설의 영웅 서사 구조를 요즘 웹툰 이야기와 비교해 공통 단계와 달라진 점을 표로 정리했다."],["협업·나눔","모둠 작품 읽기에서 토의 질문 다섯 개를 준비하고, 발언이 적은 친구에게 먼저 의견을 묻도록 진행했다."]],
+ "독서와 작문":[["탐구력","기후 위기 칼럼 세 편의 논지와 근거를 비교표로 분석하고, 근거의 출처가 분명한 글과 아닌 글의 설득력 차이를 설명했다."],["학업태도","주장하는 글을 친구 두 명의 피드백을 받아 세 번 고쳐 쓰며 근거 배치 순서를 바꾸었고, 고친 이유를 함께 기록했다."],["지식 확장","과학 칼럼에서 생명과학 교과서와 맞지 않는 설명을 찾아, 교과서 내용을 근거로 반박하는 글을 썼다."],["진로 연결","데이터 윤리에 관한 글을 읽고 개인정보 활용의 쟁점을 정리한 비평문을 써서 학급 문집에 실었다."]],
+ "대수":[["탐구력","로그 단원에서 지진 규모와 데시벨이 로그로 표현되는 이유를 조사하고, 규모 1 차이가 에너지 약 32배임을 직접 계산해 발표했다."],["지식 확장","등비수열로 적금의 원리합계 식을 세우고, 단리와 복리의 차이를 기간별 그래프로 비교했다."],["학업태도","삼각함수 그래프 이동이 헷갈려 계수를 하나씩 바꿔 가며 그래프 프로그램으로 확인하고, 규칙을 내 말로 정리했다."],["진로 연결","지수함수로 세균 증식을 모델링하는 예제를 생명과학 배양 자료에 적용해, 실제 값과 모델의 차이를 비교했다."]],
+ "미적분Ⅰ":[["탐구력","100m 달리기 영상을 0.5초 간격으로 분석해 구간별 평균 속력을 구하고, 순간속력과의 관계를 그래프로 설명했다."],["지식 확장","미분으로 부피가 같은 상자의 겉넓이를 최소로 하는 치수를 구하고, 실제 우유갑 치수와 비교해 차이의 이유를 추론했다."],["학업태도","극한 개념이 직관적으로 와닿지 않아 수열 값을 표로 계산하며 스스로 정리했고, 그 과정을 친구들에게 설명했다."],["협업·나눔","모둠 문제 해결에서 서로 다른 풀이 세 가지를 비교하자고 제안해, 각 풀이의 장단점을 정리한 자료를 반에 공유했다."]],
+ "확률과 통계":[["탐구력","우리 학년 수면 시간을 설문(응답 120명)으로 조사해 평균과 표준편차를 구하고, 표본 크기에 따라 결과가 어떻게 달라지는지 비교했다."],["학업태도","조건부확률 문제를 자주 틀려 표와 나무 그림으로 다시 풀며 조건을 놓치는 지점을 찾아 정리했다."],["지식 확장","의료 검사의 위양성을 조건부확률로 계산해, 정확도가 높은 검사도 양성 판정이 틀릴 수 있는 이유를 설명했다."],["진로 연결","여론조사 기사의 표본오차 표현을 찾아 신뢰구간의 의미를 해석하고, 통계 보도를 바르게 읽는 방법을 정리했다."]],
+ "영어Ⅰ":[["탐구력","인공지능 윤리 지문과 같은 주제의 영어 기사 두 편을 더 찾아 주장과 근거를 비교하고, 영어 다섯 문장으로 요약했다."],["학업태도","긴 문장 독해가 어려워 매일 한 문장씩 구조를 분석하는 문장 노트를 썼고, 한 학기 동안 80문장을 정리했다."],["협업·나눔","영어 토론에서 예상 반론을 친구들과 나누어 준비했고, 토론 후 쓸 만한 표현 목록을 반 전체에 공유했다."],["진로 연결","환경 공학 관련 영어 강연을 듣고 핵심 내용을 영어로 정리해 발표했으며, 전문 용어 20개를 단어장으로 만들었다."]],
+ "물리학":[["탐구력","수레 충돌을 촬영해 충돌 전후 운동량을 계산했고, 마찰로 생긴 오차의 원인을 찾아 보고서에 정리했다."],["지식 확장","전자기 유도를 배운 뒤 자전거 발전기를 분해해 구조를 확인하고, 회전 속도에 따른 전압 변화를 측정했다."],["학업태도","열역학 개념이 헷갈려 일상 예시 다섯 가지를 직접 찾아 제1법칙으로 설명해 보는 연습을 했다."],["진로 연결","빛의 굴절을 배우며 스마트폰 카메라 렌즈 구조를 조사했고, 렌즈 수에 따른 상의 차이를 정리하며 광학 기술 분야를 탐색했다."]],
+ "화학":[["탐구력","사과 갈변을 막는 네 가지 방법을 30분 간격으로 비교 관찰하고, 결과를 산화·환원 반응으로 설명했다."],["학업태도","몰 계산에서 단위 실수가 반복되어 단위를 함께 적는 계산 방식을 습관화했고, 그 방법을 친구들과 나누었다."],["지식 확장","중화 반응을 배운 뒤 위산 억제제의 성분과 작용 원리를 조사하고, 생명과학의 소화 과정과 연결해 설명했다."],["진로 연결","전지의 원리를 배우고 리튬 이온 전지와 차세대 전지의 차이를 비교 조사해 에너지 소재 분야로 관심을 구체화했다."]],
+ "생명과학":[["탐구력","감자즙의 카탈레이스가 온도에 따라 과산화수소를 분해하는 정도를 거품 높이로 측정해 최적 온도를 찾고, 세 번 반복해 평균을 냈다."],["학업태도","가계도 분석이 어려워 문제마다 판단 근거를 한 줄씩 쓰는 방식으로 풀며 스스로 오류를 찾았다."],["지식 확장","항상성 단원의 조절 원리를 체육 시간 운동 전후 심박수 측정 결과와 연결해 설명했다."],["진로 연결","유전자 가위 기술의 원리를 조사하고 치료에 쓰일 때의 윤리적 쟁점을 정리해 생명윤리 토론 자료로 발표했다."]],
+ "지구과학":[["탐구력","2주 동안 학교 옥상의 기온·습도를 기록해 이슬점을 계산하고, 안개가 낀 날의 값과 비교해 발생 조건을 추론했다."],["지식 확장","판 구조론을 배운 뒤 최근 지진 발생 위치 자료를 지도에 표시해 판 경계와의 관계를 확인했다."],["학업태도","겉보기 등급과 절대 등급이 헷갈려 비교표를 만들고, 거리 계산 문제를 스스로 만들어 풀었다."],["협업·나눔","모둠 천체 관측에서 관측 기록 양식을 만들어 공유했고, 날씨로 관측이 어려운 날은 공개 관측 자료로 대체하자고 제안했다."]],
+ "사회와 문화":[["탐구력","스마트폰 사용 시간 설문에서 문항 표현에 따라 응답이 달라질 수 있음을 확인하고, 설문지를 고쳐 다시 조사했다."],["지식 확장","사회 계층 개념으로 지역별 교육 시설 분포 자료를 분석하고, 차이를 그래프로 시각화했다."],["학업태도","기능론과 갈등론을 하나의 사회 현상에 각각 적용해 설명하며 두 관점의 장단점을 정리했다."],["협업·나눔","모둠 면접 조사에서 질문지와 녹취 정리를 나누어 맡고, 조사 대상자의 개인정보를 지우는 원칙을 함께 정했다."]],
+ "경제":[["탐구력","학교 앞 일회용 컵 쓰레기 문제를 외부효과로 분석하고, 보증금 제도의 효과를 수요·공급 그래프로 설명했다."],["지식 확장","환율 변동을 배운 뒤 수입 과일 가격을 6개월간 정리해 환율과 가격의 관계를 그래프로 비교했다."],["학업태도","기회비용 개념을 내 하루 시간 사용에 적용해, 선택의 비용을 표로 정리하는 습관을 들였다."],["진로 연결","행동경제학의 넛지 사례를 조사하고 급식실 잔반 줄이기 방안을 설계해 학생회에 제안했다."]],
+ "인공지능 기초":[["탐구력","직접 찍은 분리수거 사진 200장으로 이미지 분류 모델을 학습시키고, 잘못 분류된 사례를 분석해 데이터를 보완했다."],["학업태도","정확도가 낮을 때 학습 횟수와 데이터 양을 하나씩 바꾸며 결과를 표로 기록해 원인을 찾았다."],["지식 확장","확률과 통계의 조건부확률로 스팸 메일 분류 원리를 설명하는 자료를 만들었다."],["진로 연결","인공지능 채용 시스템의 편향 사례를 조사하고, 데이터 수집 단계에서 편향을 줄이는 방법을 정리해 발표했다."]],
+ "_":[["탐구력","○○ 단원에서 생긴 질문을 주제로 자료 두세 가지를 비교 분석하고, 결론을 표나 그래프로 정리해 발표했다."],["학업태도","자주 틀리는 부분을 기록해 원인을 찾고, 방법을 바꿔 다시 연습한 결과 무엇이 달라졌는지 숫자로 남겼다."],["지식 확장","이 과목에서 배운 ○○ 개념을 ○○ 과목 수업 내용과 연결해, 하나의 현상을 두 관점으로 설명했다."],["진로 연결","수업에서 다룬 ○○을(를) 계기로 관련 자료를 더 찾아 읽고, 관심 분야와 이어지는 질문 하나를 정리했다."],["협업·나눔","모둠 활동에서 ○○ 역할을 맡아 ○○ 방법을 제안했고, 친구의 어려움을 도운 결과 모둠이 무엇을 해냈는지 적었다."]]};
+const ALIAS={"영어Ⅱ":"영어Ⅰ","영어 독해와 작문":"영어Ⅰ","심화 영어":"영어Ⅰ","영미 문학 읽기":"영어Ⅰ","화법과 언어":"독서와 작문","주제 탐구 독서":"독서와 작문","문학과 영상":"문학","기하":"미적분Ⅰ","미적분Ⅱ":"미적분Ⅰ","경제 수학":"대수","역학과 에너지":"물리학","물질과 에너지":"화학","세포와 물질대사":"생명과학","지구시스템과학":"지구과학","세계시민과 지리":"통합사회","한국지리 탐구":"통합사회","세계사":"한국사","현대사회와 윤리":"통합사회","윤리와 사상":"통합사회","정치":"사회와 문화","법과 사회":"사회와 문화","사회문제 탐구":"사회와 문화","국제 관계의 이해":"사회와 문화","데이터 과학":"인공지능 기초","운동과 건강":"체육"};
+function saFor(n){const b=n.replace(/\d+$/,"");const k=SA[n]?n:SA[b]?b:ALIAS[n]||ALIAS[b];return{key:k&&SA[k]?k:null,list:k&&SA[k]?SA[k]:SA._}}
+function drawEye(){
+ const s=saFor(st.cur),cur=st.eyeTag||"전체";
+ $("eyeT").textContent="사정관의 눈 · "+st.cur;
+ $("eyeBody").hidden=!!st.eyeHide;$("eyeTog").textContent=st.eyeHide?"펼치기":"접기";
+ $("tagrow").innerHTML=["전체",...Object.keys(TAG)].map(t=>`<button type="button" class="tag${t===cur?" on":""}" data-t="${t}">${t}</button>`).join("");
+ $("tagrow").querySelectorAll(".tag").forEach(b=>b.onclick=()=>{st.eyeTag=b.dataset.t;save();drawEye()});
+ $("why").textContent=cur==="전체"?(s.key&&s.key!==st.cur.replace(/\d+$/,"")?`이 과목은 ${s.key} 예시를 참고로 보여 줍니다. `:s.key?"":"이 과목용 예시가 아직 없어 공통 구조를 보여 줍니다. ")+"태그를 누르면 평가요소별로 볼 수 있어요.":`${TAG[cur][0]} · ${TAG[cur][1]}`;
+ const items=(cur==="전체"?s.list:s.list.filter(x=>x[0]===cur));
+ const extra=cur!=="전체"&&!items.length?SA._.filter(x=>x[0]===cur):[];
+ $("eyegrid").innerHTML=items.concat(extra).map(([t,txt])=>{const q=TAG[t][2],qi=Q.findIndex(x=>x.k===q)+1;return `<div class="ec"><div class="et"><b>${t}</b><span>${TAG[t][0]} · ${qi}번 질문에 쓰기 좋아요</span></div><p>${esc(txt)}</p><button type="button" data-go="${q}">${qi}번 칸으로 가서 내 경험 쓰기 →</button></div>`}).join("");
+ $("eyegrid").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const t=$(b.dataset.go);t.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>t.focus({preventScroll:true}),350)});
+}
+$("eyeTog").onclick=()=>{st.eyeHide=!st.eyeHide;save();drawEye()};
+function build(){
+ $("subj").value=st.cur;$("grade").value=F().g||st.grade;const f=F(),ex=exFor(st.cur);
+ $("qs").innerHTML=Q.map((q,i)=>`<div class="q"><div class="qh"><span class="qn">${i+1}</span><h3>${q.t}</h3><span class="cnt" id="c_${q.k}"></span><p>${q.h}</p></div>
+  <label class="sr" for="${q.k}" hidden>${q.t}</label><textarea id="${q.k}" placeholder="${q.k==="q2"?esc(ex[1]):"문장 틀 버튼을 눌러 시작해 보세요"}"></textarea>
+  <div class="tools">${q.frames.map((fr,j)=>`<button type="button" class="tbtn frame" data-q="${q.k}" data-j="${j}">+ ${esc(fr.trim())}</button>`).join("")}<button type="button" class="tbtn" data-ex="${q.k}">좋은 예 보기</button></div>
+  <div class="ex" id="ex_${q.k}" hidden><div class="bad"><em>아쉬운 예</em>${esc(q.bad||ex[0])}</div><div class="good"><em>좋은 예 · ${q.k==="q2"?esc(st.cur):"통합과학 예시, 형식만 참고"}</em>${esc(q.k==="q2"?ex[1]:goodFor(q.k))}</div></div></div>`).join("");
+ Q.forEach(q=>{const t=$(q.k);t.value=f[q.k]||"";t.oninput=()=>{F()[q.k]=t.value;save();update()}});
+ document.querySelectorAll(".frame").forEach(b=>b.onclick=()=>{const q=Q.find(x=>x.k===b.dataset.q),t=$(q.k),fr=q.frames[+b.dataset.j];t.value=(t.value&&!/\s$/.test(t.value)?t.value+" ":t.value)+fr;t.focus();const p=t.value.indexOf("○○");if(p>-1)t.setSelectionRange(p,p+2);F()[q.k]=t.value;save();update()});
+ document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{const e=$("ex_"+b.dataset.ex);e.hidden=!e.hidden;b.textContent=e.hidden?"좋은 예 보기":"예시 접기"});
+ $("rate").innerHTML=RATE.map(r=>`<div class="rrow"><span>${r[0]}</span><div class="stars" role="group" aria-label="${r[0]}">${[1,2,3,4,5].map(n=>`<button type="button" data-r="${r[1]}" data-n="${n}" aria-label="${n}점">${n}</button>`).join("")}</div></div>`).join("");
+ document.querySelectorAll(".stars button").forEach(b=>b.onclick=()=>{F()[b.dataset.r]=+b.dataset.n;save();update()});
+ drawEye();drawBooks();chips();update();
+}
+const BF=[["t","책 제목","예) 침묵의 봄",""],["a","저자","예) 레이첼 카슨",""],["u","연계 단원·수업 활동","예) 산과 염기 단원 · 하천 수질 측정 탐구","w"],["c","읽은 동기와 핵심 내용, 수업과 이어진 내 생각","왜 이 책을 골랐는지, 기억에 남는 내용, 수업·탐구에 어떻게 이어졌는지 (80자 이상)","w"]];
+function drawBooks(){
+ const f=F(),box=$("books");
+ document.querySelectorAll(".ynb").forEach(b=>{const on=f.rd===b.dataset.yn;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
+ box.hidden=f.rd!=="y";if(f.rd!=="y")return;
+ if(!f.books||!f.books.length)f.books=[{}];
+ box.innerHTML=f.books.map((bk,i)=>`<div class="book"><div class="bhead"><b>책 ${i+1}</b>${f.books.length>1?`<button type="button" class="tbtn" data-del="${i}">삭제</button>`:""}</div>
+  ${BF.map(([k,l,p,w])=>`<label class="${w}" for="bk${i}_${k}">${l}${k==="c"?`<textarea id="bk${i}_${k}" data-b="${i}" data-k="${k}" placeholder="${p}"></textarea>`:`<input id="bk${i}_${k}" data-b="${i}" data-k="${k}" placeholder="${p}">`}</label>`).join("")}</div>`).join("")
+  +`<div class="tools" style="margin-top:10px"><button type="button" class="tbtn frame" id="addBook">+ 책 추가</button></div><p class="bnote">교과서·수업 자료만으로 공부했다면 ‘없음’을 고르면 됩니다. 읽지 않은 책은 쓰지 않아요.</p>`;
+ box.querySelectorAll("[data-k]").forEach(el=>{el.value=f.books[+el.dataset.b][el.dataset.k]||"";el.oninput=()=>{F().books[+el.dataset.b][el.dataset.k]=el.value;save();update()}});
+ box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{F().books.splice(+b.dataset.del,1);save();drawBooks();update()});
+ $("addBook").onclick=()=>{if(F().books.length>=5)return;F().books.push({});save();drawBooks();update();const n=F().books.length-1;$("bk"+n+"_t").focus()};
+}
+document.querySelectorAll(".ynb").forEach(b=>b.onclick=()=>{F().rd=b.dataset.yn;save();drawBooks();update()});
+const bookList=f=>f.rd==="y"?(f.books||[]).filter(b=>(b.t||"").trim()):[];
+function readOK(f){if(f.rd==="n")return true;if(f.rd!=="y")return false;const l=f.books||[];return l.length>0&&l.every(b=>(b.t||"").trim()&&(b.a||"").trim()&&(b.c||"").trim().length>=80)}
+function goodFor(k){return{q1:"‘산과 염기’ 단원 첫 시간, 선생님이 양배추 지시약으로 색이 바뀌는 모습을 보여 주실 때 생활 속 물질도 직접 재 보고 싶어졌다.",q3:"pH가 숫자 하나로 끝나는 값이 아니라 주변 환경을 보여 주는 지표라는 것을 알게 되었다. 전에는 하천 오염을 눈으로만 판단했지만 지금은 측정값으로 말할 수 있다.",q4:"측정 지점마다 값이 들쭉날쭉해 결론을 내기 어려웠다. 그래서 같은 지점을 세 번 측정해 평균을 내는 방법으로 다시 시도했다.",q5:"모둠에서 자료 정리를 맡아 측정값을 표로 만들었고, 그래프 그리기를 어려워하던 친구에게 스프레드시트 사용법을 알려 주었다.",q6:"계절에 따라 pH가 달라지는지 더 알아보고 싶다. 2학년 화학 과목에서 중화 반응을 배우며 수질 개선 방법까지 탐구해 환경공학 분야와 연결하고 싶다."}[k]}
+function check(){
+ const f=F(),res=[];let pts=0;
+ const all=Q.map(q=>f[q.k]||"").join(" ")+" "+bookList(f).map(b=>[b.u,b.c].join(" ")).join(" ");
+ const rOK=readOK(f);if(rOK)pts+=10;
+ res.push([rOK,f.rd==="y"?(rOK?`과목 연계 독서 ${bookList(f).length}권을 기록했어요`:"독서: 책마다 제목·저자를 쓰고, 동기와 내용을 80자 이상 적어 주세요"):f.rd==="n"?"과목 연계 독서: 없음으로 표시했어요":"과목 연계 독서 활동이 있는지 ‘있음’ 또는 ‘없음’을 골라 주세요"]);
+ const filled=Q.filter(q=>(f[q.k]||"").trim().length>=q.min).length;pts+=filled*8;
+ res.push([filled===Q.length,`여섯 질문 모두 충분히 썼나요? (${filled}/6)`]);
+ const acts=ACT.filter(a=>all.includes(a));const aOk=acts.length>=3;if(aOk)pts+=14;
+ res.push([aOk,aOk?`행동이 보이는 동사가 있어요: ${acts.slice(0,5).join(", ")}`:"조사·분석·비교·발표처럼 내가 한 행동이 보이는 동사를 3개 이상 넣어 보세요"]);
+ const num=/\d/.test(all);if(num)pts+=8;res.push([num,num?"숫자로 보여 준 부분이 있어요":"횟수·기간·변화량 같은 숫자가 하나쯤 있으면 구체적이에요"]);
+ const vg=VAGUE.filter(v=>all.includes(v));if(!vg.length&&all.trim())pts+=10;res.push([!vg.length,vg.length?`막연한 표현을 장면으로 바꿔 보세요: ‘${vg.join("’, ‘")}’`:"막연한 표현 없이 장면으로 썼어요"]);
+ const rated=RATE.every(r=>f[r[1]]);if(rated)pts+=10;res.push([rated,"스스로 매기는 점수를 모두 골랐나요?"]);
+ const bans=BAN.filter(b=>b[0].test(all)).map(b=>b[1]);if(bans.length)pts=Math.max(0,pts-20);
+ res.push([!bans.length,bans.length?`쓰면 안 되는 내용이 보여요: ${bans.join(", ")}`:"기재할 수 없는 내용이 없어요",bans.length?"w":""]);
+ return{pts:Math.min(100,pts),res,pass:res.every(r=>r[0])};
+}
+function sheetHTML(){
+ const f=F(),row=(t,v)=>`<tr><th>${t}</th><td class="ans${v?"":" empty"}">${v?esc(v):"—"}</td></tr>`;
+ return `<h4>과목별 자기평가서</h4>
+ <table><tr><th>과목</th><td>${esc(f.g||st.grade)} ${esc(st.cur)}</td><th style="width:12%">학번</th><td>${esc(st.sid)||"&nbsp;"}</td><th style="width:12%">이름</th><td>${esc(st.sname)||"&nbsp;"}</td></tr></table>
+ <table>${Q.map((q,i)=>row((i+1)+". "+q.t.split(" (")[0],(f[q.k]||"").trim())).join("")}
+ <tr><th>7. 과목 연계 독서</th><td class="ans${f.rd?"":" empty"}">${f.rd==="n"?"없음":f.rd==="y"?(bookList(f).map((b,i)=>`<b>${i+1}. 『${esc(b.t.trim())}』</b> ${esc((b.a||"").trim())}${b.u?` · ${esc(b.u.trim())}`:""}<br>${esc((b.c||"").trim())}`).join("<br>")||"(책 정보를 입력하세요)"):"—"}</td></tr></table>
+ <table><tr>${RATE.map(r=>`<th style="width:auto;white-space:normal">${r[0]}</th>`).join("")}</tr><tr>${RATE.map(r=>`<td style="text-align:center">${f[r[1]]?"★".repeat(f[r[1]])+"☆".repeat(5-f[r[1]]):"—"}</td>`).join("")}</tr></table>
+ <p style="margin:.6em 0 0;font-size:.95em;color:#c8372d;font-weight:700;display:flex;align-items:center;gap:.4em;flex-wrap:wrap"><span style="display:inline-grid;place-items:center;width:1.3em;height:1.3em;border:2px solid #c8372d;border-radius:3px;font-size:1em;line-height:1;-webkit-print-color-adjust:exact;print-color-adjust:exact">✔</span>위 내용은 사실이며, 기재할 수 없는 내용은 포함하지 않았습니다.</p>`;
+}
+function update(){
+ const f=F();
+ Q.forEach(q=>{const n=(f[q.k]||"").trim().length,c=$("c_"+q.k);c.textContent=`${n}자 / 권장 ${q.min}자 이상`;c.className="cnt"+(n>=q.min?" ok":"")});
+ document.querySelectorAll(".stars button").forEach(b=>b.classList.toggle("on",(f[b.dataset.r]||0)>=+b.dataset.n));
+ {const c=$("c_rd"),n=bookList(f).length;c.textContent=f.rd==="y"?`${n}권 기록`:f.rd==="n"?"없음":"";c.className="cnt"+(readOK(f)?" ok":"")}
+ const r=check();
+ const msg=r.pass?"모든 점검 통과! 제출해도 좋아요":r.pts>=60?"거의 다 왔어요. 빨간 항목을 고쳐 보세요":"질문에 하나씩 답해 보세요";
+ [["pct","sbar","msg"],["mpct","mbar","mmsg"]].forEach(([a,b,c])=>{$(a).textContent=r.pts+"점";$(b).style.width=r.pts+"%";$(c).textContent=msg});
+ $("checks").innerHTML=r.res.map(x=>`<li class="${x[0]?"y":"n"} ${x[2]||""}"><span class="i">${x[0]?"✓":"!"}</span><span>${esc(x[1])}</span></li>`).join("");
+ $("sheet").innerHTML=sheetHTML()+`<div class="seal${r.pass?" on":""}" aria-hidden="true">검토<br>완료</div>`;
+ chips();
+}
+$("subj").addEventListener("change",()=>openSubj($("subj").value));
+$("subj").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();openSubj($("subj").value)}});
+$("subjGo").onclick=()=>openSubj($("subj").value);
+$("grade").onchange=()=>{st.grade=$("grade").value;F().g=st.grade;save();chips();update()};
+["sid","sname"].forEach(id=>{$(id).value=st[id]||"";$(id).oninput=()=>{st[id]=$(id).value;save();update()}});
+$("print").onclick=()=>{
+ $("printArea").innerHTML=`<div class="sheet">${sheetHTML()}</div>`;
+ const clean=s=>String(s||"").trim().replace(/[\\/:*?"<>|]/g,"").replace(/\s+/g," ");
+ const name=[clean(st.sid)||"학번",clean(st.sname)||"이름",clean(st.cur),"자기평가서"].join("_");
+ const old=document.title;document.title=name;
+ const back=()=>{document.title=old;window.removeEventListener("afterprint",back)};
+ window.addEventListener("afterprint",back);
+ try{window.print()}catch(e){}
+ setTimeout(back,1500);
+};
+$("copy").onclick=async function(){const f=F(),txt=`[${f.g||st.grade} ${st.cur}] ${st.sid} ${st.sname}\n`+Q.map((q,i)=>`${i+1}. ${q.t}\n${(f[q.k]||"").trim()}`).join("\n\n")+"\n\n7. 과목 연계 독서\n"+(f.rd==="n"?"없음":bookList(f).map((b,i)=>`${i+1}) 『${b.t.trim()}』 ${(b.a||"").trim()}${b.u?" · "+b.u.trim():""}\n${(b.c||"").trim()}`).join("\n")||"-");try{await navigator.clipboard.writeText(txt);this.textContent="복사됨"}catch(e){this.textContent="복사 실패"}setTimeout(()=>this.textContent="내용 복사",1600)};
+$("clear").onclick=function(){if(this.dataset.ok!=="1"){this.dataset.ok="1";this.textContent="한 번 더 누르면 지워져요";setTimeout(()=>{this.dataset.ok="";this.textContent="이 과목 지우기"},3000);return}delete st.f[st.cur];save();build();this.dataset.ok="";this.textContent="이 과목 지우기"};
+if(!Object.keys(st.f).length){st.f["통합과학1"]={g:"1학년",rd:"y",books:[{t:"침묵의 봄",a:"레이첼 카슨",u:"산과 염기 단원 · 하천 수질 측정 탐구",c:"수질 측정을 하다가 오염 물질이 생태계에 어떻게 퍼지는지 궁금해 읽었다. 살충제가 먹이사슬을 따라 쌓인다는 내용을 보고, 측정한 pH 값 외에 다른 오염 지표도 함께 봐야 한다는 생각이 들었다."}],q1:goodFor("q1"),q2:EX["통합과학"][1],q3:goodFor("q3"),q4:goodFor("q4"),q5:goodFor("q5"),q6:goodFor("q6"),rp:4,rt:4,rc:5,rs:3}}
+build();
+}
+</script>
+
+</body></html>
